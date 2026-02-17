@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Your Medicines</title>
+    <style>
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .pagination a, .pagination span {
+            padding: 10px 15px;
+            margin: 0 5px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-weight: bold;
+            text-decoration: none;
+            color: purple;
+        }
+
+        .pagination span.current {
+            background-color: #333;
+            color: white;
+        }
+
+        .pagination a:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+<h1>Your Medicines</h1>
+
+
+<form th:action="@{/medlist}" method="get">
+    <input type="text" name="search" placeholder="Search medicine..." th:value="${search}">
+    <button type="submit">Search</button>
+</form>
+
+
+<form th:action="@{/addmed}" method="post">
+    <input type="text" name="name" placeholder="Medicine Name" required>
+    <input type="number" name="stock" placeholder="Stock" required>
+    <button type="submit">Add Medicine</button>
+</form>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Stock</th>
+        <th>Added Time</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="med : ${medicines}">
+        <form th:action="@{'/editmedinline/' + ${med.id}}" method="post">
+            <td>
+                <span th:text="${med.name}" th:id="'nameText' + ${med.id}"></span>
+                <input type="text" name="name" th:value="${med.name}" th:id="'nameInput' + ${med.id}" style="display:none;">
+            </td>
+            <td>
+                <span th:text="${med.stock}" th:id="'stockText' + ${med.id}"></span>
+                <input type="number" name="stock" th:value="${med.stock}" th:id="'stockInput' + ${med.id}" style="display:none;">
+            </td>
+            <td th:text="${med.addedTime}"></td>
+            <td>
+                <button type="button" th:id="'editBtn' + ${med.id}" th:onclick="'toggleEdit(' + ${med.id} + ')'">Edit</button>
+                <button type="submit" th:id="'saveBtn' + ${med.id}" style="display:none;">Save</button>
+                <form th:action="@{'/deletemed/' + ${med.id}}" method="post" style="display:inline;">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </form>
+    </tr>
+    </tbody>
+</table>
+
+
+<div class="pagination">
+    <a th:if="${currentPage > 0}" th:href="@{/medlist(page=${currentPage - 1}, search=${search})}">&laquo;</a>
+
+    <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+        <a th:if="${i != currentPage}" th:href="@{/medlist(page=${i}, search=${search})}" th:text="${i + 1}"></a>
+        <span th:if="${i == currentPage}" class="current" th:text="${i + 1}"></span>
+    </span>
+
+    <a th:if="${currentPage < totalPages - 1}" th:href="@{/medlist(page=${currentPage + 1}, search=${search})}">&raquo;</a>
+</div>
+
+<script>
+    function toggleEdit(id) {
+        document.getElementById("nameText" + id).style.display = "none";
+        document.getElementById("stockText" + id).style.display = "none";
+
+        document.getElementById("nameInput" + id).style.display = "inline";
+        document.getElementById("stockInput" + id).style.display = "inline";
+
+        document.getElementById("editBtn" + id).style.display = "none";
+        document.getElementById("saveBtn" + id).style.display = "inline";
+    }
+</script>
+
+<br>
+<a th:href="@{/logout}">Logout</a>
+</body>
+</html>
